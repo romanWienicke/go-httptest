@@ -1,4 +1,4 @@
-package gohttptest
+package httptest
 
 import (
 	"net/http"

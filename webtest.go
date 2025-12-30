@@ -1,4 +1,4 @@
-package gohttptest
+package httptest
 
 import (
 	"encoding/json"
@@ -17,28 +17,26 @@ import (
 // WebTest is a utility for testing web applications.
 // It manages HTTP requests, responses, and a bag for storing dynamic values.
 type WebTest struct {
-	port    string
 	client  *http.Client
-	baseURL string
+	BaseURL string
 	bag     map[string]string
 }
 
 // NewWebTest creates a new WebTest instance for the given port.
 // It initializes the HTTP client and base URL.
-func NewWebTest(port string) *WebTest {
+func NewWebTest(baseUrl string) *WebTest {
 	client := &http.Client{
 		Timeout: 30 * time.Second,
 	}
 
-	url := fmt.Sprintf("http://localhost:%s/", port)
 	bag := make(map[string]string)
 
-	return &WebTest{port: port, client: client, baseURL: url, bag: bag}
+	return &WebTest{client: client, BaseURL: baseUrl, bag: bag}
 }
 
 // RunTest executes a test case and returns the elapsed time.
 func (app *WebTest) RunTest(t *testing.T, tc TestCase) time.Duration {
-	url := app.baseURL + strings.TrimPrefix(tc.Path, "/")
+	url := app.BaseURL + "/" + strings.TrimPrefix(tc.Path, "/")
 	resp := app.request(t, url, tc.Method, tc.Payload)
 	if tc.ExpectedBodyPattern != "" {
 		app.expectRegex(t, resp, tc.ExpectedCode, tc.ExpectedBodyPattern)
@@ -73,6 +71,7 @@ func (app *WebTest) request(t *testing.T, url, method string, payload any) *Resp
 	client := app.client
 
 	url = app.replaceBagValue(t, url, false)
+	fmt.Println(method + " - " + url)
 
 	if payload != nil {
 		var bodyReader io.Reader

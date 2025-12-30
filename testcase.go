@@ -1,4 +1,4 @@
-package gohttptest
+package httptest
 
 type TestCase struct {
 	Method              string
